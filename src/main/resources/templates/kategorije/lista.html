@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Kategorije - MealFind</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="container">
+    <p class="section-title">~ KATEGORIJE ~</p>
+
+    <div style="text-align: right; margin-bottom: 20px;">
+        <a th:href="@{/kategorije/nova}" class="btn-primary" style="display:inline-block; width:auto; padding: 10px 24px;">
+            + Nova kategorija
+        </a>
+    </div>
+
+    <div class="kategorije-grid">
+        <div th:each="kategorija : ${kategorije}" class="kategorija-card" style="position:relative;">
+            <a th:href="@{/recepti(kategorijaId=${kategorija.id})}"
+               th:text="${kategorija.naziv}"
+               style="color:#F6F4E8; display:block; margin-bottom:8px;">
+            </a>
+            <p th:text="${kategorija.opis}" style="font-size:11px; opacity:0.8;"></p>
+            <div style="margin-top: 12px; display:flex; gap:8px; justify-content:center;">
+                <a th:href="@{/kategorije/uredi/{id}(id=${kategorija.id})}" class="btn-secondary"
+                   style="color:#F6F4E8; border-color:#F6F4E8;">Uredi</a>
+                <form th:action="@{/kategorije/obrisi/{id}(id=${kategorija.id})}" method="post"
+                      onsubmit="return confirm('Sigurno želiš obrisati ovu kategoriju?')">
+                    <button type="submit" class="btn-danger" style="color:#F6F4E8; border-color:#F6F4E8;">Obriši</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

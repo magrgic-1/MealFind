@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registracija uspješna - MealFind</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="forma-container" style="text-align:center;">
+    <div style="font-size:48px; margin-bottom:20px;">✓</div>
+    <h2>Vaš račun je kreiran!</h2>
+    <p style="color:#AB9784; margin-top:16px; font-size:14px;">
+        Dobrodošli u MealFind!
+    </p>
+    <a th:href="@{/prijava}" class="btn-primary"
+       style="display:inline-block; margin-top:30px; width:auto; padding:12px 40px;">
+        Prijavi se
+    </a>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

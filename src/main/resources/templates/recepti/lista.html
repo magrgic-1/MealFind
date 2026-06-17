@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Recepti - MealFind</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<!-- HERO -->
+<div class="hero">
+    <img th:src="@{/images/hero.jbg.jpg}" alt="začini">
+    <div class="hero-fade"></div>
+    <div class="hero-content">
+        <h1>Recepti</h1>
+    </div>
+</div>
+
+
+<div style="margin: 10px 400px 70px;">
+    <form th:action="@{/recepti}" method="get" style="display:flex; gap:8px;">
+        <input type="text" name="sastojak" th:value="${sastojak}"
+               placeholder="Pretraži po sastojku... (npr. jaja, brašno, mlijeko, vanilija)"
+               style="flex:1; padding:10px; border:1px solid #AB9784; border-radius:4px; background:#F6F4E8 ; color:#655E55;">
+        <button type="submit" class="btn-primary" style="width:auto; padding:10px 20px;">Traži</button>
+    </form>
+</div>
+
+
+<!-- LISTA RECEPATA -->
+<div class="recepti-lista">
+    <div th:if="${#lists.isEmpty(recepti)}" style="text-align:center; padding:40px; color:#AB9784;">
+        <p>Nema pronađenih recepata.</p>
+    </div>
+    <div th:each="recept : ${recepti}" class="recept-row"
+         style="cursor:pointer;"
+         onclick="window.location=this.dataset.url"
+         th:attr="data-url=@{/recepti/{id}(id=${recept.id})}">
+        <img th:src="${recept.slikaUrl}" alt="slika recepta">
+        <div class="recept-info" style="flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:10px;">
+            <p class="recept-meta">
+                <span style="font-weight:600;">Vrijeme pripreme i kuhanja:</span>
+                <span th:text="' ' + ${recept.vrijemePripreme} + ' minuta'"></span>
+            </p>
+
+            <p class="recept-sastojci-label">Sastojci:</p>
+            <div class="recept-sastojci">
+    <span th:each="sastojak : ${#strings.arraySplit(recept.sastojci, ',')}"
+          th:text="${sastojak}"
+          style="display:block; line-height:1.6;">
+    </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<div th:replace="~{fragments/layout :: modali}"></div>
+</body>
+</html>

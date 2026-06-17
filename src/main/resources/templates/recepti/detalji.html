@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title th:text="${recept.naziv} + ' - MealFind'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="hero">
+    <img th:src="@{/images/hero.jbg.jpg}" alt="začini">
+    <div class="hero-fade"></div>
+</div>
+
+<div style="margin:10px 60px;" class="recept-detalji">
+    <img th:if="${recept.slikaUrl != null and !recept.slikaUrl.isEmpty()}"
+         th:src="${recept.slikaUrl}"
+         style="width:450px; height:220px; object-fit:cover;">
+
+    <div style="width:450px; text-align:center;">
+        <p style="color:#000000; font-style:italic; margin-top:12px;"
+           th:if="${recept.vrijemePripreme != null}"
+           th:utext="'<strong>Vrijeme pripreme/kuhanja:</strong> ' + ${recept.vrijemePripreme} + ' minuta'">
+        </p>
+
+        <p style="color:#000000; margin:12px 0 6px;"><strong>Namirnice:</strong></p>
+        <div style="line-height:1.8; font-style:italic; color:#000000;">
+            <span th:each="sastojak : ${#strings.arraySplit(recept.sastojci, ',')}"
+                  th:text="${'· ' + sastojak}"
+                  style="display:block;">
+            </span>
+        </div>
+
+        <p style="color:#000000; font-style:italic; margin-top:12px;"
+           th:if="${recept.kalorije != null}"
+           th:text="'Kalorije (po serviranju): ' + ${recept.kalorije} + ' kcal'">
+        </p>
+        <p style="color:#000000; font-style:italic; margin-top:4px;"
+           th:if="${recept.proteini != null}"
+           th:text="'Proteini (po serviranju): ' + ${recept.proteini} + 'g'">
+        </p>
+        <p style="color:#000000; margin-top:12px;">
+            <strong>Broj serviranja:</strong>
+            <span th:text="${recept.brojServiranja}"></span>
+        </p>
+
+        <!-- PRIJAVLJENI -->
+        <div th:if="${session.korisnik != null}"
+             style="display:flex; flex-direction:column; gap:10px; align-items:center; margin-top:16px;">
+            <form th:action="@{/dnevnik/dodaj-recept}" method="post">
+                <input type="hidden" name="receptId" th:value="${recept.id}">
+                <button type="submit" onclick="pokaziPoruku(event, this)"
+                        style="padding:8px 16px; border:1px solid #AB9784; border-radius:20px; background:#F6F4E8; color:#655E55; font-size:12px; cursor:pointer;">
+                    + <span th:text="'Kalorije (po serviranju): ' + ${recept.kalorije} + ' kcal'"></span>
+                </button>
+            </form>
+            <form th:action="@{/dnevnik/dodaj-recept}" method="post">
+                <input type="hidden" name="receptId" th:value="${recept.id}">
+                <button type="submit" onclick="pokaziPoruku(event, this)"
+                        style="padding:8px 16px; border:1px solid #AB9784; border-radius:20px; background:#F6F4E8; color:#655E55; font-size:12px; cursor:pointer;">
+                    + <span th:text="'Proteini (po serviranju): ' + ${recept.proteini} + 'g'"></span>
+                </button>
+            </form>
+        </div>
+
+        <!-- NEPRIJAVLJENI -->
+        <div th:if="${session.korisnik == null}"
+             style="display:flex; flex-direction:column; gap:10px; align-items:center; margin-top:16px;">
+            <button th:if="${recept.kalorije != null}"
+                    style="padding:8px 16px; border:1px solid #AB9784; border-radius:20px; background:#F6F4E8; color:#655E55; font-size:12px; cursor:not-allowed; opacity:0.6;">
+                + <span th:text="'Kalorije (po serviranju): ' + ${recept.kalorije} + ' kcal'"></span>
+            </button>
+            <button th:if="${recept.proteini != null}"
+                    style="padding:8px 16px; border:1px solid #AB9784; border-radius:20px; background:#F6F4E8; color:#655E55; font-size:12px; cursor:not-allowed; opacity:0.6;">
+                + <span th:text="'Proteini (po serviranju): ' + ${recept.proteini} + 'g'"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div style="position:absolute; top:600px; right:120px; width:45%; text-align:center; z-index:10;" class="recept-detalji">
+    <h3 th:text="${recept.naziv}"
+        style="font-family:'Playfair Display',serif; font-size:16px; font-weight:bold; text-align:center; color:#000000; margin-bottom:20px;">
+    </h3>
+    <p style="text-align:center; color:#000000; margin-bottom:12px;"><strong>Upute za pripremu</strong></p>
+    <div style="line-height:2; color:#000000;">
+        <span th:each="uputa : ${#strings.arraySplit(recept.upute, '.')}"
+              th:if="${!#strings.isEmpty(uputa)}"
+              th:text="${'· ' + uputa}"
+              style="display:block; margin-bottom:4px;">
+        </span>
+    </div>
+    <a th:if="${recept.izvorUrl != null}"
+       th:href="${recept.izvorUrl}"
+       th:text="${recept.izvorUrl}"
+       target="_blank"
+       style="font-size:12px; color:#0000EE; font-style:italic;">
+    </a>
+</div>
+
+<!-- PORUKA DODANO -->
+<div id="poruka-dodano" style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+     background:#655E55; color:#F6F4E8; padding:12px 30px; border-radius:20px; font-size:14px; z-index:999;">
+    ✓ Dodano u dnevnik!
+</div>
+
+<script>
+    function pokaziPoruku(event, btn) {
+        event.preventDefault();
+        btn.closest('form').submit();
+        const poruka = document.getElementById('poruka-dodano');
+        poruka.style.display = 'block';
+        setTimeout(() => { poruka.style.display = 'none'; }, 2000);
+    }
+</script>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: modali}"></div>
+
+</body>
+</html>

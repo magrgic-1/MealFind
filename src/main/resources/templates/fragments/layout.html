@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- HEADER -->
+<header th:fragment="header">
+    <nav>
+        <div class="nav-auth">
+            <!-- AKO JE PRIJAVLJEN -->
+            <div th:if="${session.korisnik != null}" style="display:flex; align-items:center; gap:10px;">
+                <i class="fa-regular fa-circle-user" style="font-size:36px; color:#655E55;"></i>
+                <a th:href="@{/profil}" th:text="${session.korisnik.ime}" style="font-size:18px;"></a>
+            </div>
+            <!-- AKO NIJE PRIJAVLJEN -->
+            <div th:if="${session.korisnik == null}" style="display:flex; flex-direction:column; gap:6px;">
+                <a href="#" onclick="otvoriModal('prijava')" class="btn-prijava">Prijava</a>
+                <a href="#" onclick="otvoriModal('registracija')" class="btn-registracija">Registracija</a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- FOOTER -->
+<footer th:fragment="footer">
+    <div class="footer-content">
+        <p><em>MealFind</em> — Pronađi inspiraciju za obroke, prati svoj napredak.</p>
+        <p class="footer-copy">© 2025 MealFind</p>
+    </div>
+</footer>
+
+<!-- MODALI -->
+<div th:fragment="modali">
+    <div id="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:100; justify-content:center; align-items:center;">
+
+        <!-- PRIJAVA -->
+        <div id="modal-prijava" style="background:white; padding:40px; border-radius:8px; width:360px; position:relative; display:none;">
+            <button onclick="zatvoriModal()" style="position:absolute; top:12px; right:16px; background:none; border:none; font-size:20px; cursor:pointer; color:#AB9784;">✕</button>
+            <h2 style="font-style:italic; text-align:center; margin-bottom:24px; font-size:20px;">Prijava</h2>
+            <form th:action="@{/prijava}" method="post">
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="E-adresa" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="lozinka" placeholder="Lozinka" required>
+                </div>
+                <button type="submit" class="btn-primary">Prijavi se</button>
+                <p style="text-align:center; margin-top:16px; font-size:13px; color:#AB9784;">
+                    Nemaš račun?
+                    <a href="#" onclick="prebaci('registracija')" style="color:#655E55;">Registriraj se</a>
+                </p>
+            </form>
+        </div>
+
+        <!-- REGISTRACIJA -->
+        <div id="modal-registracija" style="background:white; padding:40px; border-radius:8px; width:360px; position:relative; display:none;">
+            <button onclick="zatvoriModal()" style="position:absolute; top:12px; right:16px; background:none; border:none; font-size:20px; cursor:pointer; color:#AB9784;">✕</button>
+            <h2 style="font-style:italic; text-align:center; margin-bottom:24px; font-size:20px;">Kreirajte svoj profil</h2>
+            <form th:action="@{/registracija}" method="post">
+                <div class="form-group">
+                    <input type="text" name="ime" placeholder="Ime" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" name="prezime" placeholder="Prezime (nije obavezno)">
+                </div>
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="E-adresa" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="lozinka" placeholder="Lozinka" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" name="lozinkaPonovljena" placeholder="Ponovi lozinku" required>
+                </div>
+                <button type="submit" class="btn-primary">Kreiraj profil</button>
+                <p style="text-align:center; margin-top:16px; font-size:13px; color:#AB9784;">
+                    Već imaš račun?
+                    <a href="#" onclick="prebaci('prijava')" style="color:#655E55;">Prijavi se</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function otvoriModal(tip) {
+            document.getElementById('modal-overlay').style.display = 'flex';
+            document.getElementById('modal-prijava').style.display = 'none';
+            document.getElementById('modal-registracija').style.display = 'none';
+            document.getElementById('modal-' + tip).style.display = 'block';
+        }
+
+        function zatvoriModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+        }
+
+        function prebaci(tip) {
+            document.getElementById('modal-prijava').style.display = 'none';
+            document.getElementById('modal-registracija').style.display = 'none';
+            document.getElementById('modal-' + tip).style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('modal-overlay').addEventListener('click', function(e) {
+                if (e.target === this) zatvoriModal();
+            });
+        });
+    </script>
+</div>
+
+</html>

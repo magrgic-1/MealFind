@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MealFind</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<!-- HERO -->
+<div class="hero">
+    <img th:src="@{/images/hero.jbg.jpg}" alt="začini">
+    <div class="hero-fade"></div>
+    <div class="hero-content">
+        <h1>MealFind</h1>
+        <div class="hero-divider">
+            <span></span>
+            <small>recepti &amp; prehrana</small>
+            <span></span>
+        </div>
+        <p>"Pronađi inspiraciju za obroke, prati svoj napredak na jednostavan i praktičan način."</p>
+    </div>
+</div>
+
+<div th:if="${session.korisnik != null}" style="text-align:center; margin: 30px 0;">
+    <a th:href="@{/recepti/novi}" class="btn-primary">
+        Dodaj recept
+    </a>
+</div>
+
+<!-- KATEGORIJE -->
+<p class="section-title">~ KATEGORIJE ~</p>
+<div class="kategorije-slider-wrapper">
+    <button class="slider-btn slider-btn-left" onclick="slideLeft()">&#8249;</button>
+    <div class="kategorije-slider" id="kategorijeSlider">
+        <a th:each="kategorija : ${kategorije}"
+           th:href="'javascript:odaberiKategoriju(' + ${kategorija.id} + ')'"
+           class="kategorija-card"
+           th:attr="data-id=${kategorija.id}">
+            <span class="kategorija-naziv" th:text="${kategorija.naziv}"></span>
+        </a>
+    </div>
+    <button class="slider-btn slider-btn-right" onclick="slideRight()">&#8250;</button>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<script>
+    const slider = document.getElementById('kategorijeSlider');
+    const btnLeft = document.querySelector('.slider-btn-left');
+    const btnRight = document.querySelector('.slider-btn-right');
+
+    const tipoviJela = [
+        { naziv: 'Predjelo', tip: 'PREDJELO' },
+        { naziv: 'Glavno jelo', tip: 'GLAVNO_JELO' },
+        { naziv: 'Desert', tip: 'DESERT' }
+    ];
+
+    let odabranaKategorijaId = null;
+
+    function updateButtons() {
+        btnLeft.style.display = slider.scrollLeft <= 0 ? 'none' : 'flex';
+        btnRight.style.display = slider.scrollLeft + slider.offsetWidth >= slider.scrollWidth ? 'none' : 'flex';
+    }
+
+    function slideRight() {
+        const cardWidth = slider.querySelector('.kategorija-card').offsetWidth;
+        slider.scrollBy({ left: cardWidth, behavior: 'smooth' });
+        setTimeout(updateButtons, 300);
+    }
+
+    function slideLeft() {
+        const cardWidth = slider.querySelector('.kategorija-card').offsetWidth;
+        slider.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+        setTimeout(updateButtons, 300);
+    }
+
+    function odaberiKategoriju(kategorijaId) {
+        odabranaKategorijaId = kategorijaId;
+
+        // Zamijeni kartice s tipovima jela
+        slider.innerHTML = tipoviJela.map(tip => `
+            <a href="/recepti?kategorijaId=${kategorijaId}&tipJela=${tip.tip}"
+               class="kategorija-card">
+                <span class="kategorija-naziv">${tip.naziv.toUpperCase()}</span>
+            </a>
+        `).join('');
+        slider.style.justifyContent = 'center';
+
+        // Dodaj gumb za povratak
+        const wrapper = document.querySelector('.kategorije-slider-wrapper');
+        if (!document.getElementById('btnNatrag')) {
+            const btn = document.createElement('button');
+            btn.id = 'btnNatrag';
+            btn.className = 'btn-natrag';
+            btn.textContent = '← Natrag na kategorije';
+            btn.onclick = vratiKategorije;
+            wrapper.parentNode.insertBefore(btn, wrapper);
+        }
+
+        updateButtons();
+    }
+
+    function vratiKategorije() {
+        location.reload();
+    }
+
+    updateButtons();
+</script>
+
+<!-- MODAL -->
+<div id="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:100; justify-content:center; align-items:center;">
+
+    <!-- PRIJAVA -->
+    <div id="modal-prijava" style="background:white; padding:40px; border-radius:8px; width:360px; position:relative; display:none;">
+        <button onclick="zatvoriModal()" style="position:absolute; top:12px; right:16px; background:none; border:none; font-size:20px; cursor:pointer; color:#AB9784;">✕</button>
+        <h2 style="font-style:italic; text-align:center; margin-bottom:24px; font-size:20px;">Prijava</h2>
+        <form th:action="@{/prijava}" method="post">
+            <div class="form-group">
+                <input type="email" name="email" placeholder="E-adresa" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="lozinka" placeholder="Lozinka" required>
+            </div>
+            <button type="submit" class="btn-primary">Prijavi se</button>
+            <p style="text-align:center; margin-top:16px; font-size:13px; color:#AB9784;">
+                Nemaš račun?
+                <a href="#" onclick="prebaci('registracija')" style="color:#655E55;">Registriraj se</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- REGISTRACIJA -->
+    <div id="modal-registracija" style="background:white; padding:40px; border-radius:8px; width:360px; position:relative; display:none;">
+        <button onclick="zatvoriModal()" style="position:absolute; top:12px; right:16px; background:none; border:none; font-size:20px; cursor:pointer; color:#AB9784;">✕</button>
+        <h2 style="font-style:italic; text-align:center; margin-bottom:24px; font-size:20px;">Kreirajte svoj profil</h2>
+        <form th:action="@{/registracija}" method="post">
+            <div class="form-group">
+                <input type="text" name="ime" placeholder="Ime" required>
+            </div>
+            <div class="form-group">
+                <input type="text" name="prezime" placeholder="Prezime (nije obavezno)">
+            </div>
+            <div class="form-group">
+                <input type="email" name="email" placeholder="E-adresa" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="lozinka" placeholder="Lozinka" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="lozinkaPonovljena" placeholder="Ponovi lozinku" required>
+            </div>
+            <button type="submit" class="btn-primary">Kreiraj profil</button>
+            <p style="text-align:center; margin-top:16px; font-size:13px; color:#AB9784;">
+                Već imaš račun?
+                <a href="#" onclick="prebaci('prijava')" style="color:#655E55;">Prijavi se</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+<script>
+    function otvoriModal(tip) {
+        document.getElementById('modal-overlay').style.display = 'flex';
+        document.getElementById('modal-prijava').style.display = 'none';
+        document.getElementById('modal-registracija').style.display = 'none';
+        document.getElementById('modal-' + tip).style.display = 'block';
+    }
+
+    function zatvoriModal() {
+        document.getElementById('modal-overlay').style.display = 'none';
+    }
+
+    function prebaci(tip) {
+        document.getElementById('modal-prijava').style.display = 'none';
+        document.getElementById('modal-registracija').style.display = 'none';
+        document.getElementById('modal-' + tip).style.display = 'block';
+    }
+
+    // Zatvori kad klikneš izvan modala
+    document.getElementById('modal-overlay').addEventListener('click', function(e) {
+        if (e.target === this) zatvoriModal();
+    });
+</script>
+
+<!-- MODAL USPJEŠNA REGISTRACIJA -->
+<div id="modal-uspjesna" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:100; justify-content:center; align-items:center;">
+    <div style="background:white; padding:40px; border-radius:8px; width:360px; text-align:center;">
+        <div style="font-size:48px; margin-bottom:20px;">✓</div>
+        <h2 style="font-style:italic; margin-bottom:16px;">Vaš račun je kreiran!</h2>
+        <p style="color:#AB9784; font-size:14px; margin-bottom:24px;">Dobrodošli u MealFind!</p>
+        <a href="#" onclick="document.getElementById('modal-uspjesna').style.display='none'; otvoriModal('prijava');" class="btn-primary"
+           style="display:inline-block; width:auto; padding:12px 40px;">
+            Prijavi se
+        </a>
+    </div>
+</div>
+
+<script>
+    // Provjeri je li registracija uspješna
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('uspjesna') === 'true') {
+        document.getElementById('modal-uspjesna').style.display = 'flex';
+    }
+</script>
+
+<div th:replace="~{fragments/layout :: modali}"></div>
+</body>
+</html>

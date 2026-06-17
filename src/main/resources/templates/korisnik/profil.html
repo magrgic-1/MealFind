@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Profil - MealFind</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: header}"></div>
+
+<div class="forma-container">
+    <div style="text-align:center; margin-bottom:30px;">
+        <div style="width:80px; height:80px; border-radius:50%; background:#AB9784;
+                    display:flex; align-items:center; justify-content:center;
+                    margin:0 auto 16px; font-size:32px; color:#F6F4E8;">
+            ☺
+        </div>
+        <h2 th:text="${korisnik.ime + ' ' + (korisnik.prezime != null ? korisnik.prezime : '')}"></h2>
+        <p style="color:#AB9784; font-size:13px;" th:text="${korisnik.email}"></p>
+    </div>
+
+    <div style="border-top:1px solid #AB9784; padding-top:24px; display:flex; gap:16px; justify-content:center;">
+        <a th:href="@{/dnevnik}" class="btn-primary" style="width:auto; padding:12px 30px;">
+            Nutrijenti
+        </a>
+        <a th:href="@{/odjava}" class="btn-secondary" style="padding:12px 30px;">
+            Odjava
+        </a>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>
